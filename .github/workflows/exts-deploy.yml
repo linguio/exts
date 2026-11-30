@@ -234,7 +234,16 @@ jobs:
             -derivedDataPath "$GITHUB_WORKSPACE/dist/.cache/desktop/DerivedData" \
             "EXTS_BUILD_VERSION=$EXTS_BUILD_VERSION" CODE_SIGNING_ALLOWED=NO
       - name: Build and package ZIP and DMG
-        run: pnpm release
+        shell: bash
+        env:
+          VITE_OIDC_CLIENT_ID: ${{ vars.VITE_OIDC_CLIENT_ID }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${VITE_OIDC_CLIENT_ID//[[:space:]]/}" ]]; then
+            echo "::error::请在 GitHub Actions 仓库变量中配置 VITE_OIDC_CLIENT_ID。"
+            exit 1
+          fi
+          pnpm release
       - name: Create tag and draft release
         shell: bash
         env:
