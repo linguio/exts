@@ -44,6 +44,7 @@ export const BOOKMARK_GRID: BookmarkGridItem[] = [
       { id: 'namecheap', name: 'Namecheap', url: 'https://ap.www.namecheap.com/domains/list/', icon: 'brand/namecheap.svg' },
       { id: 'vercel', name: 'Vercel', url: 'https://vercel.com', icon: 'brand/vercel.svg' },
       { id: 'neon', name: 'Neon', url: 'https://console.neon.tech/app/org-wild-hat-06154944/projects', icon: 'brand/neon.svg' },
+      { id: 'gitea', name: 'Gitea', url: 'http://127.0.0.1:3000/', icon: 'brand/gitea.svg' },
     ],
   },
   {

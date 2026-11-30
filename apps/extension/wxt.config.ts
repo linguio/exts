@@ -15,6 +15,7 @@ const assetFiles = [
   'assets/brand/element-plus.svg',
   'assets/brand/element-ui.svg',
   'assets/brand/exts.svg',
+  'assets/brand/gitea.svg',
   'assets/brand/github.svg',
   'assets/brand/gmail.svg',
   'assets/brand/grok.svg',

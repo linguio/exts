@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { access } from 'node:fs/promises';
 import { BOOKMARK_GRID, DOCK_FAVORITES } from '../../../src/features/bookmarks/defaults.ts';
 
-test('默认书签标识唯一，入口使用 HTTPS 且图标资源存在', async () => {
+test('默认书签标识唯一，入口使用 HTTPS 或指定的 Gitea 本机地址，且图标资源存在', async () => {
   assert.equal(new Set(BOOKMARK_GRID.map(item => item.id)).size, BOOKMARK_GRID.length);
   for (const folder of BOOKMARK_GRID.filter(item => item.type === 'folder')) {
     assert.equal(new Set(folder.items.map(item => item.id)).size, folder.items.length);
@@ -11,7 +11,11 @@ test('默认书签标识唯一，入口使用 HTTPS 且图标资源存在', asyn
   assert.equal(new Set(DOCK_FAVORITES.map(item => item.id)).size, DOCK_FAVORITES.length);
   const bookmarks = [...BOOKMARK_GRID.flatMap(item => item.type === 'folder' ? item.items : [item]), ...DOCK_FAVORITES];
   for (const bookmark of bookmarks) {
-    assert.equal(new URL(bookmark.url).protocol, 'https:');
+    if (bookmark.id === 'gitea') {
+      assert.equal(bookmark.url, 'http://127.0.0.1:3000/');
+    } else {
+      assert.equal(new URL(bookmark.url).protocol, 'https:');
+    }
     await access(new URL(`../../../src/assets/${bookmark.icon}`, import.meta.url));
   }
 });
