@@ -13,6 +13,18 @@ type ChangelogEntry = {
 // 日期取公开发布或用户明确批准的交付日期，统一为北京时间。
 export const changelogEntries: readonly ChangelogEntry[] = [
   {
+    id: 'studio-sidebar-return-v280',
+    date: '2026-11-30',
+    title: '恢复 Studio 侧栏返回入口，修复发布包登录',
+    groups: [{
+      platform: 'Extension',
+      changes: [
+        '恢复 Studio 侧栏的整行返回入口，点击整行即可返回首页。',
+        '修复官网下载安装的扩展因缺少登录配置而无法发起 Neon 登录的问题。',
+      ],
+    }],
+  },
+  {
     id: 'studio-accounts-dictionaries-v270',
     date: '2026-11-27',
     title: '新增 Studio 账户列表，优化字典浏览',
