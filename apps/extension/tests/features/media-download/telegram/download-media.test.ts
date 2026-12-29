@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
+import { assert, describe, expect, it, vi } from 'vitest';
+import { roundVideoDownload } from '../../../../src/features/media-download/telegram/media-target';
 import { saveMedia } from '../../../../src/features/media-download/telegram/save-media';
 import type { SaveMediaDependencies } from '../../../../src/features/media-download/telegram/types';
 
@@ -17,6 +18,31 @@ const image = { tagName: 'IMG', currentSrc: '', src: 'blob:test' };
 const video = { tagName: 'VIDEO', currentSrc: '', src: 'https://web.telegram.org/stream/test' };
 
 describe('媒体保存', () => {
+  it('圆形视频优先保存标签上的新 blob，不使用尚未更新的播放地址', async () => {
+    const bytes = new Uint8Array([1, 2, 3, 4]);
+    const src = URL.createObjectURL(new Blob([bytes], { type: 'video/mp4' }));
+    const onSaved = vi.fn();
+    const { writable, menu, dependencies } = setup({ fetch, onSaved });
+    try {
+      const media = roundVideoDownload(src, 'blob:https://web.telegram.org/previous');
+      assert.isDefined(media);
+      await saveMedia(media, menu, dependencies);
+      expect(dependencies.showSaveFilePicker).toHaveBeenCalledWith(expect.objectContaining({
+        suggestedName: expect.stringMatching(/^TG_VIDEO_\d{8}_\d{6}\.mp4$/),
+      }));
+      expect(writable.write).toHaveBeenCalledWith(bytes);
+      expect(onSaved).toHaveBeenCalledExactlyOnceWith({ filename: 'saved.mp4', sizeBytes: bytes.length });
+    } finally {
+      URL.revokeObjectURL(src);
+    }
+  });
+
+  it('圆形视频没有标签地址时可用当前播放的 blob，缺少视频地址时不接管', () => {
+    const src = 'blob:https://web.telegram.org/current';
+    expect(roundVideoDownload(null, src)?.src).toBe(src);
+    expect(roundVideoDownload(null, '')).toBeUndefined();
+  });
+
   it('文件关闭成功后上报实际名称与写入字节数，记录错误不影响成功提示', async () => {
     const onSaved = vi.fn(() => { throw new Error('记录失败'); });
     const { menu, dependencies } = setup();

@@ -1,5 +1,5 @@
 import { createDownloadMenu } from './download-menu';
-import { findMediaAt, canOpenDownloadMenu } from './media-target';
+import { findMediaAt, canOpenDownloadMenu, findRoundVideoAt } from './media-target';
 import { saveMedia } from './save-media';
 import type { DownloadableMedia } from './types';
 import { TELEGRAM_CONFIG_EVENT, TELEGRAM_READY_EVENT, TELEGRAM_SAVED_EVENT, TELEGRAM_RESET_EVENT, TELEGRAM_RESET_DONE_EVENT } from './constants';
@@ -112,6 +112,34 @@ export function registerTelegramDownloadPage() {
         error: error instanceof Error ? error.message : '目录清理失败' }) }));
     });
   });
+  // 圆形视频按下右键就打开菜单，后续 contextmenu 的目标可能已变成菜单自身。
+  let openedOnPress = false;
+  const openRoundVideo = (event: MouseEvent) => {
+    const video = findRoundVideoAt(event.target, event.clientX, event.clientY);
+    if (!video) return false;
+    window.dispatchEvent(new Event(TELEGRAM_READY_EVENT));
+    if (!enabled || menu.busy()) return false;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    previewObserver?.disconnect();
+    previewObserver = undefined;
+    selected = video;
+    menu.open({ x: event.clientX, y: event.clientY });
+    return true;
+  };
+  window.addEventListener('pointerdown', event => {
+    openedOnPress = event.button === 2 && openRoundVideo(event);
+  }, true);
+  window.addEventListener('contextmenu', event => {
+    const handled = openedOnPress && event.button === 2;
+    openedOnPress = false;
+    if (handled) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      return;
+    }
+    openRoundVideo(event);
+  }, true);
   document.addEventListener('contextmenu', event => {
     // 每次打开前同步核对隔离环境，扩展重载后旧页面入口立即停用。
     window.dispatchEvent(new Event(TELEGRAM_READY_EVENT));
